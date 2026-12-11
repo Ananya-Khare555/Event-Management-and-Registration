@@ -182,8 +182,9 @@ export default function EventWorkspacePage() {
       title: "3. Dynamic Registration Form",
       description: "Choose participant fields & validation rules.",
       icon: ClipboardList,
-      status: "Pending setup",
-      active: false,
+      status: "Open Form",
+      active: true,
+      to: `/events/${id}/form`,
     },
     {
       title: "4. Ticket Categories & Limits",
@@ -298,6 +299,13 @@ export default function EventWorkspacePage() {
             >
               <LayoutTemplate className="h-4 w-4" />
               Landing Page Builder
+            </Link>
+            <Link
+              to={`/events/${id}/form`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-2.5 text-sm font-semibold text-indigo-700 hover:bg-indigo-100 transition"
+            >
+              <ClipboardList className="h-4 w-4" />
+              Form Builder
             </Link>
             <button
               type="button"
@@ -644,29 +652,26 @@ export default function EventWorkspacePage() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {setupModules.map(
               ({ title, description, icon: Icon, status, active, to, onClick }) => {
-                const cardClass = `group rounded-2xl border p-5 text-left transition duration-200 ${
-                  active
-                    ? "border-emerald-200/90 bg-white shadow-soft hover:border-indigo-300 hover:shadow-elevated"
-                    : "border-slate-200/80 bg-white/70 opacity-85"
-                }`;
+                const cardClass = `group rounded-2xl border p-5 text-left transition duration-200 ${active
+                  ? "border-emerald-200/90 bg-white shadow-soft hover:border-indigo-300 hover:shadow-elevated"
+                  : "border-slate-200/80 bg-white/70 opacity-85"
+                  }`;
                 const inner = (
                   <>
                     <div className="flex items-center justify-between">
                       <div
-                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
-                          active
-                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${active
+                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                          : "bg-slate-100 text-slate-500"
+                          }`}
                       >
                         <Icon className="h-5 w-5" />
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                          active
-                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
-                            : "bg-slate-100 text-slate-500"
-                        }`}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${active
+                          ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                          : "bg-slate-100 text-slate-500"
+                          }`}
                       >
                         {status}
                         {active && <ArrowUpRight className="h-3 w-3" />}

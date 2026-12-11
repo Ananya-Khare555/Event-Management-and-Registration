@@ -12,6 +12,10 @@ import {
   uploadLandingMedia,
 } from "../controllers/landingPageController.js";
 import {
+  getEventFormFields,
+  saveEventFormFields,
+} from "../controllers/formBuilderController.js";
+import {
   requireAuth,
   requireEventOwner,
 } from "../middleware/authMiddleware.js";
@@ -38,5 +42,8 @@ router.post(
   uploadSingleImage("image"),
   uploadLandingMedia
 );
+
+router.get("/:id/form-fields", requireEventOwner, getEventFormFields);
+router.put("/:id/form-fields", requireEventOwner, saveEventFormFields);
 
 export default router;

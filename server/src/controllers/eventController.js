@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma.js";
 import { saveImageFile } from "../services/uploadService.js";
 import { buildDefaultLandingPageData } from "../utils/defaultLandingPage.js";
+import { buildDefaultFormFields } from "../utils/defaultFormFields.js";
 import { generateUniqueSlug, toSlug } from "../utils/slugify.js";
 import { cleanText } from "../utils/validators.js";
 
@@ -121,36 +122,43 @@ export async function createEvent(req, res, next) {
       logoFile ? saveImageFile(logoFile, "events/logos") : null,
     ]);
 
-    const createdEvent = await prisma.$transaction(async (tx) => {
-      const event = await tx.event.create({
-        data: {
-          organizationId: req.organization.id,
-          title: data.title,
-          slug: finalSlug,
-          description: data.description,
-          category: data.category,
-          date: data.date,
-          startTime: data.startTime,
-          endTime: data.endTime,
-          mode: data.mode,
-          venueOrLocation: data.venueOrLocation,
-          organizerDetails: data.organizerDetails,
-          contactInfo: data.contactInfo,
-          bannerUrl,
-          logoUrl,
-          status: "DRAFT",
-        },
-      });
+    const landingData = buildDefaultLandingPageData({
+      title: data.title,
+      description: data.description,
+      category: data.category,
+      startTime: data.startTime,
+      mode: data.mode,
+      venueOrLocation: data.venueOrLocation,
+      organizerDetails: data.organizerDetails,
+      contactInfo: data.contactInfo,
+      bannerUrl,
+    });
+    const defaultFields = buildDefaultFormFields();
 
-      const landingData = buildDefaultLandingPageData(event);
-      await tx.landingPage.create({
-        data: {
-          eventId: event.id,
-          ...landingData,
+    const createdEvent = await prisma.event.create({
+      data: {
+        organizationId: req.organization.id,
+        title: data.title,
+        slug: finalSlug,
+        description: data.description,
+        category: data.category,
+        date: data.date,
+        startTime: data.startTime,
+        endTime: data.endTime,
+        mode: data.mode,
+        venueOrLocation: data.venueOrLocation,
+        organizerDetails: data.organizerDetails,
+        contactInfo: data.contactInfo,
+        bannerUrl,
+        logoUrl,
+        status: "DRAFT",
+        landingPage: {
+          create: landingData,
         },
-      });
-
-      return event;
+        formFields: {
+          create: defaultFields,
+        },
+      },
     });
 
     return res.status(201).json({
