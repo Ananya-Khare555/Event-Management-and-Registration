@@ -358,3 +358,23 @@ export async function updateEventStatus(req, res, next) {
     next(error);
   }
 }
+
+export async function deleteMyEvent(req, res, next) {
+  try {
+    await prisma.$transaction(
+      [
+        prisma.registration.deleteMany({
+          where: { eventId: req.event.id },
+        }),
+        prisma.event.delete({
+          where: { id: req.event.id },
+        }),
+      ],
+      { maxWait: 10000, timeout: 15000 }
+    );
+
+    return res.json({ message: "Event deleted successfully" });
+  } catch (error) {
+    next(error);
+  }
+}

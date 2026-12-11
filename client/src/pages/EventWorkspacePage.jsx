@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
   ArrowUpRight,
+  Ban,
   Calendar,
   CalendarDays,
   Check,
@@ -21,6 +22,7 @@ import {
   Lock,
   MapPin,
   Rocket,
+  RotateCcw,
   Ticket,
   Trash2,
   Users,
@@ -48,6 +50,7 @@ function toDateInputValue(isoDate) {
 
 export default function EventWorkspacePage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -66,6 +69,8 @@ export default function EventWorkspacePage() {
   const [saveSuccess, setSaveSuccess] = useState("");
   const [saving, setSaving] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -163,6 +168,20 @@ export default function EventWorkspacePage() {
     }
   }
 
+  async function handleDeleteEvent() {
+    setDeleting(true);
+    setSaveError("");
+    try {
+      await apiRequest(`/events/${id}`, { method: "DELETE" });
+      navigate("/events");
+    } catch (err) {
+      setSaveError(err.message || "Could not delete event");
+      setShowDeleteConfirm(false);
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -227,8 +246,9 @@ export default function EventWorkspacePage() {
       title: "5. Publish & Participants",
       description: "Go live, view attendees, and export CSV.",
       icon: Users,
-      status: "Pending setup",
-      active: false,
+      status: "Open Manager",
+      active: true,
+      to: `/events/${id}/manage`,
     },
   ];
 
@@ -343,6 +363,13 @@ export default function EventWorkspacePage() {
             >
               <Ticket className="h-4 w-4" />
               Tickets
+            </Link>
+            <Link
+              to={`/events/${id}/manage`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-soft hover:bg-slate-50 transition"
+            >
+              <Users className="h-4 w-4" />
+              Participants
             </Link>
             <button
               type="button"
@@ -466,6 +493,39 @@ export default function EventWorkspacePage() {
                 </button>
               </>
             )}
+
+            {event.status === "CANCELLED" && (
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => handleStatusChange("DRAFT")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-60"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                Restore to Draft
+              </button>
+            )}
+
+            {event.status !== "CANCELLED" && (
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => handleStatusChange("CANCELLED")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-rose-200 bg-white px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 transition disabled:opacity-60"
+              >
+                <Ban className="h-3.5 w-3.5" />
+                Cancel Event
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowDeleteConfirm(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 hover:bg-red-100 transition"
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+              Delete
+            </button>
           </div>
         </section>
 
@@ -855,6 +915,41 @@ export default function EventWorkspacePage() {
           </div>
         </section>
       </div>
+
+      {/* Delete Confirmation Modal */}
+      {showDeleteConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
+            <h3 className="text-lg font-bold text-slate-900">
+              Delete &ldquo;{event.title}&rdquo;?
+            </h3>
+            <p className="text-sm text-slate-600">
+              This will permanently remove the event, its landing page, form
+              fields, ticket categories, and all registrations. This action
+              cannot be undone.
+            </p>
+            <div className="flex justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setShowDeleteConfirm(false)}
+                disabled={deleting}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              >
+                Keep Event
+              </button>
+              <button
+                type="button"
+                onClick={handleDeleteEvent}
+                disabled={deleting}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {deleting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {deleting ? "Deleting..." : "Delete Permanently"}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </DashboardLayout>
   );
 }

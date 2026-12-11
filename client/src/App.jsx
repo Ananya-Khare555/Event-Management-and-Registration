@@ -13,6 +13,7 @@ import FormBuilderPage from "./pages/FormBuilderPage";
 import TicketSettingsPage from "./pages/TicketSettingsPage";
 import PublicEventPage from "./pages/PublicEventPage";
 import RegistrationConfirmationPage from "./pages/RegistrationConfirmationPage";
+import EventManagePage from "./pages/EventManagePage";
 
 export default function App() {
   return (
@@ -89,6 +90,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <TicketSettingsPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/:id/manage"
+            element={
+              <ProtectedRoute>
+                <EventManagePage />
               </ProtectedRoute>
             }
           />

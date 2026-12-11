@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
   checkEventSlug,
   createEvent,
+  deleteMyEvent,
   getMyEventById,
   listMyEvents,
   updateEventStatus,
@@ -21,6 +22,10 @@ import {
   saveEventTickets,
 } from "../controllers/ticketController.js";
 import {
+  exportEventRegistrationsCsv,
+  getEventRegistrations,
+} from "../controllers/registrationManageController.js";
+import {
   requireAuth,
   requireEventOwner,
 } from "../middleware/authMiddleware.js";
@@ -39,6 +44,14 @@ router.post("/", uploadEventMedia, createEvent);
 router.get("/:id", requireEventOwner, getMyEventById);
 router.put("/:id", requireEventOwner, uploadEventMedia, updateMyEvent);
 router.patch("/:id/status", requireEventOwner, updateEventStatus);
+router.delete("/:id", requireEventOwner, deleteMyEvent);
+
+router.get("/:id/registrations", requireEventOwner, getEventRegistrations);
+router.get(
+  "/:id/registrations/export",
+  requireEventOwner,
+  exportEventRegistrationsCsv
+);
 
 router.get("/:id/landing-page", requireEventOwner, getLandingPage);
 router.put("/:id/landing-page", requireEventOwner, updateLandingPage);
