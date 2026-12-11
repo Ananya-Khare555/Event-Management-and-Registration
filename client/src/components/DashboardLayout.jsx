@@ -34,7 +34,7 @@ export default function DashboardLayout({ children }) {
   const logoSrc = resolveMediaUrl(organization?.logoUrl);
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200 p-4">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-white border-r border-slate-200 p-4">
       <div>
         <Link
           to="/dashboard"
@@ -112,7 +112,7 @@ export default function DashboardLayout({ children }) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 flex">
+    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex">
       {/* Desktop Sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0">
         <div className="sticky top-0 h-screen">{sidebarContent}</div>
@@ -125,11 +125,11 @@ export default function DashboardLayout({ children }) {
             className="fixed inset-0 bg-slate-900/40"
             onClick={() => setSidebarOpen(false)}
           />
-          <div className="relative z-50 w-72 max-w-[85vw] h-full">
+          <div className="relative z-50 w-72 max-w-[85vw] h-full bg-white shadow-xl">
             <button
               type="button"
               onClick={() => setSidebarOpen(false)}
-              className="absolute right-3 top-4 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+              className="absolute right-3 top-4 z-10 rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
               aria-label="Close navigation"
             >
               <X className="h-5 w-5" />
