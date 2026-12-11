@@ -312,7 +312,7 @@ export default function RegistrationConfirmationPage() {
                 <Mail className="h-4 w-4 shrink-0" />
                 <span>
                   {initialEmailSent === false
-                    ? `Registration saved for ${registration.participantEmail}. (Configure SMTP credentials in server/.env to deliver confirmation emails.)`
+                    ? `Registration saved for ${registration.participantEmail}. Save or download your ticket pass below.`
                     : `Confirmation details sent to ${registration.participantEmail}.`}
                 </span>
               </div>

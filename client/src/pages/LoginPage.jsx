@@ -72,7 +72,7 @@ export default function LoginPage() {
             <ul className="space-y-3 text-xs text-indigo-100/90">
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                Private, server-isolated workspace per organization
+                Private, dedicated workspace per organization
               </li>
               <li className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />

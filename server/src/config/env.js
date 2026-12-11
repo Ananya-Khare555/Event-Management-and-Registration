@@ -23,7 +23,7 @@ export const env = {
     from: process.env.EMAIL_FROM || "EventHub <noreply@eventhub.local>",
   },
   admin: {
-    email: process.env.ADMIN_EMAIL || "admin@eventhub.local",
-    password: process.env.ADMIN_PASSWORD || "Admin@12345",
+    email: process.env.ADMIN_EMAIL || "admin@gmail.com",
+    password: process.env.ADMIN_PASSWORD || "admin@1234",
   },
 };

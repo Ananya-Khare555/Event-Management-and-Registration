@@ -40,7 +40,7 @@ const HIGHLIGHTS = [
     icon: ShieldCheck,
     title: "Organizer Analytics & CSV",
     description:
-      "Isolate organization workspaces on the server, filter attendees, and export clean CSVs anytime.",
+      "Manage dedicated organization workspaces, filter attendees, and export clean CSVs anytime.",
     accent: "from-amber-500 to-orange-600",
   },
 ];
