@@ -12,11 +12,15 @@ import {
   Clock,
   Copy,
   Edit3,
+  ExternalLink,
+  EyeOff,
   Globe,
   ImagePlus,
   LayoutTemplate,
   Loader2,
+  Lock,
   MapPin,
+  Rocket,
   Ticket,
   Trash2,
   Users,
@@ -61,6 +65,7 @@ export default function EventWorkspacePage() {
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
   const [saving, setSaving] = useState(false);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
   const loadEvent = useCallback(async () => {
     setLoading(true);
@@ -132,6 +137,30 @@ export default function EventWorkspacePage() {
     await navigator.clipboard.writeText(url);
     setCopiedSlug(true);
     setTimeout(() => setCopiedSlug(false), 2000);
+  }
+
+  async function handleStatusChange(nextStatus) {
+    setUpdatingStatus(true);
+    setSaveError("");
+    setSaveSuccess("");
+    try {
+      const data = await apiRequest(`/events/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status: nextStatus }),
+      });
+      setEvent((prev) => ({ ...prev, status: data.event.status }));
+      const messages = {
+        PUBLISHED: "Event published! Your public landing page is now live.",
+        DRAFT: "Event unpublished and moved back to Draft.",
+        CLOSED: "Registrations have been closed for this event.",
+        CANCELLED: "Event marked as cancelled.",
+      };
+      setSaveSuccess(messages[nextStatus] || "Event status updated.");
+    } catch (err) {
+      setSaveError(err.message || "Could not update event status");
+    } finally {
+      setUpdatingStatus(false);
+    }
   }
 
   async function handleSave(e) {
@@ -336,6 +365,109 @@ export default function EventWorkspacePage() {
             <span>{saveSuccess}</span>
           </div>
         )}
+
+        {saveError && !editing && (
+          <div className="flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span>{saveError}</span>
+          </div>
+        )}
+
+        {/* Publishing & Public Link Bar */}
+        <section className="rounded-2xl border border-slate-200/90 bg-white p-4 sm:p-5 shadow-soft flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="space-y-0.5">
+            <p className="text-sm font-bold text-slate-900">
+              {event.status === "PUBLISHED"
+                ? "Your event is live and public"
+                : event.status === "CLOSED"
+                ? "Public page visible — registrations closed"
+                : event.status === "CANCELLED"
+                ? "Event is marked as cancelled"
+                : "Ready to go live? Publish your event"}
+            </p>
+            <p className="text-xs text-slate-500">
+              {event.status === "DRAFT"
+                ? "Draft events are hidden from visitors until you publish them."
+                : `Visitors can view your landing page at /event/${event.slug} without logging in.`}
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            {event.status !== "DRAFT" && (
+              <a
+                href={`/event/${event.slug}`}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 transition"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                View Public Page
+              </a>
+            )}
+
+            {event.status === "DRAFT" && (
+              <button
+                type="button"
+                disabled={updatingStatus}
+                onClick={() => handleStatusChange("PUBLISHED")}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-emerald-700 transition disabled:opacity-60"
+              >
+                {updatingStatus ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Rocket className="h-3.5 w-3.5" />
+                )}
+                Publish Event
+              </button>
+            )}
+
+            {event.status === "PUBLISHED" && (
+              <>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("CLOSED")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3.5 py-2 text-xs font-semibold text-amber-800 hover:bg-amber-100 transition disabled:opacity-60"
+                >
+                  <Lock className="h-3.5 w-3.5" />
+                  Close Registrations
+                </button>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("DRAFT")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-60"
+                >
+                  <EyeOff className="h-3.5 w-3.5" />
+                  Unpublish
+                </button>
+              </>
+            )}
+
+            {event.status === "CLOSED" && (
+              <>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("PUBLISHED")}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition disabled:opacity-60"
+                >
+                  <Rocket className="h-3.5 w-3.5" />
+                  Reopen Registrations
+                </button>
+                <button
+                  type="button"
+                  disabled={updatingStatus}
+                  onClick={() => handleStatusChange("DRAFT")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition disabled:opacity-60"
+                >
+                  <EyeOff className="h-3.5 w-3.5" />
+                  Unpublish
+                </button>
+              </>
+            )}
+          </div>
+        </section>
 
         {/* Event Banner & Details Summary */}
         {!editing ? (

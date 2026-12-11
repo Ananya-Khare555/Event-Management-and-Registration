@@ -11,6 +11,7 @@ import EventWorkspacePage from "./pages/EventWorkspacePage";
 import LandingPageBuilderPage from "./pages/LandingPageBuilderPage";
 import FormBuilderPage from "./pages/FormBuilderPage";
 import TicketSettingsPage from "./pages/TicketSettingsPage";
+import PublicEventPage from "./pages/PublicEventPage";
 
 export default function App() {
   return (
@@ -90,6 +91,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
+          <Route path="/event/:slug" element={<PublicEventPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

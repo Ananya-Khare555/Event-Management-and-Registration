@@ -4,6 +4,7 @@ import {
   createEvent,
   getMyEventById,
   listMyEvents,
+  updateEventStatus,
   updateMyEvent,
 } from "../controllers/eventController.js";
 import {
@@ -37,6 +38,7 @@ router.get("/", listMyEvents);
 router.post("/", uploadEventMedia, createEvent);
 router.get("/:id", requireEventOwner, getMyEventById);
 router.put("/:id", requireEventOwner, uploadEventMedia, updateMyEvent);
+router.patch("/:id/status", requireEventOwner, updateEventStatus);
 
 router.get("/:id/landing-page", requireEventOwner, getLandingPage);
 router.put("/:id/landing-page", requireEventOwner, updateLandingPage);

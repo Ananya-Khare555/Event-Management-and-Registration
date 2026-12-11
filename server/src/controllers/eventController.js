@@ -315,3 +315,46 @@ export async function updateMyEvent(req, res, next) {
     next(error);
   }
 }
+
+const VALID_STATUSES = new Set(["DRAFT", "PUBLISHED", "CLOSED", "CANCELLED"]);
+
+export async function updateEventStatus(req, res, next) {
+  try {
+    const nextStatus = cleanText(req.body.status).toUpperCase();
+    if (!VALID_STATUSES.has(nextStatus)) {
+      return res.status(400).json({
+        message: "Status must be DRAFT, PUBLISHED, CLOSED, or CANCELLED",
+      });
+    }
+
+    if (nextStatus === "PUBLISHED") {
+      const [formCount, ticketCount] = await Promise.all([
+        prisma.formField.count({ where: { eventId: req.event.id } }),
+        prisma.ticketCategory.count({ where: { eventId: req.event.id } }),
+      ]);
+
+      if (formCount === 0) {
+        return res.status(400).json({
+          message: "Configure at least one registration form field before publishing",
+        });
+      }
+      if (ticketCount === 0) {
+        return res.status(400).json({
+          message: "Configure at least one ticket category before publishing",
+        });
+      }
+    }
+
+    const updated = await prisma.event.update({
+      where: { id: req.event.id },
+      data: { status: nextStatus },
+    });
+
+    return res.json({
+      message: `Event status updated to ${nextStatus}`,
+      event: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
