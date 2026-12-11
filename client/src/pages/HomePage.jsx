@@ -1,11 +1,13 @@
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  BarChart3,
   Calendar,
   CheckCircle2,
   ClipboardList,
   LayoutTemplate,
   MapPin,
+  QrCode,
   ShieldCheck,
   Sparkles,
   Ticket,
@@ -19,29 +21,43 @@ const HIGHLIGHTS = [
     icon: LayoutTemplate,
     title: "No-Code Landing Page Builder",
     description:
-      "Design event pages with custom colors, fonts, schedules, speakers, sponsors, and live preview.",
+    "Design event pages with drag-and-drop sections, custom colors, fonts, photo galleries, and live preview.",
     accent: "from-indigo-500 to-violet-600",
   },
   {
     icon: ClipboardList,
     title: "Dynamic Registration Forms",
     description:
-      "Add custom inputs, dropdowns, radios, checkboxes, and validations tailored to each event.",
+    "Collect exactly what you need with text, dropdown, radio, checkbox, date, and document upload fields.",
     accent: "from-sky-500 to-indigo-600",
   },
   {
     icon: Ticket,
     title: "Ticket Tiers & Seat Limits",
     description:
-      "Offer free passes with category capacities, registration windows, and atomic seat tracking.",
+    "Offer free passes with per-tier capacities, registration windows, and real-time availability tracking.",
     accent: "from-emerald-500 to-teal-600",
   },
   {
-    icon: ShieldCheck,
-    title: "Organizer Analytics & CSV",
+    icon: QrCode,
+    title: "Instant QR Ticket Passes",
     description:
-      "Manage dedicated organization workspaces, filter attendees, and export clean CSVs anytime.",
+    "Every attendee receives a unique registration ID, email confirmation, and downloadable QR ticket pass.",
+    accent: "from-violet-500 to-purple-600",
+  },
+  {
+    icon: BarChart3,
+    title: "Live Analytics & CSV Export",
+    description:
+      "Track daily sign-ups, filter attendees by ticket tier or date, and export clean CSV rosters anytime.",
     accent: "from-amber-500 to-orange-600",
+  },
+  {
+    icon: ShieldCheck,
+    title: "Dedicated Org Workspaces",
+    description:
+      "Keep every organization's events, branding, and attendee data isolated in its own private studio.",
+    accent: "from-rose-500 to-pink-600",
   },
 ];
 
@@ -49,17 +65,17 @@ const WORKFLOW_STEPS = [
   {
     step: "01",
     title: "Create Your Organization & Event",
-    desc: "Register your team, configure event date, online/offline venue, banner, and unique URL slug.",
+    desc: "Register your team, set your event date, online or in-person venue, banner, gallery, and custom link.",
   },
   {
     step: "02",
     title: "Build Page, Form & Ticket Tiers",
-    desc: "Arrange sections without code, choose participant fields, and set free pass capacities.",
+    desc: "Arrange landing page sections without code, customize participant fields, and set free pass capacities.",
   },
   {
     step: "03",
     title: "Publish & Manage Attendees",
-    desc: "Share your public /event/slug link, send confirmation emails, and track registrations live.",
+    desc: "Share your public event page, send confirmation emails with QR passes, and track sign-ups live.",
   },
 ];
 
@@ -234,31 +250,39 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {HIGHLIGHTS.map(({ icon: Icon, title, description, accent }) => (
-              <div
-                key={title}
-                className="group rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft hover:shadow-elevated hover:-translate-y-0.5 transition duration-200"
-              >
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {HIGHLIGHTS.map(({ icon: Icon, title, description, accent }) => (
                 <div
-                  className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${accent} text-white shadow-sm`}
+                  key={title}
+                  className="group rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft hover:shadow-elevated hover:-translate-y-0.5 transition duration-200"
                 >
-                  <Icon className="h-5 w-5" />
+                  <div
+                    className={`flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br ${accent} text-white shadow-sm`}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h3 className="mt-4 text-base font-bold text-slate-900">
+                    {title}
+                  </h3>
+                  <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
+                    {description}
+                  </p>
                 </div>
-                <h3 className="mt-4 text-base font-bold text-slate-900">
-                  {title}
-                </h3>
-                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">
-                  {description}
-                </p>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
         </section>
 
         {/* 3-Step Workflow Strip */}
         <section className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+            <div className="text-center max-w-xl mx-auto mb-10">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                From idea to live event in minutes
+              </h2>
+              <p className="mt-2 text-sm text-slate-600">
+                A simple three-step workflow designed for college clubs, communities, and teams.
+              </p>
+            </div>
             <div className="grid gap-6 md:grid-cols-3">
               {WORKFLOW_STEPS.map((item) => (
                 <div
@@ -279,17 +303,58 @@ export default function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* Bottom CTA */}
+        <section className="border-t border-slate-200 bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white">
+          <div className="mx-auto max-w-4xl px-4 py-14 sm:px-6 text-center">
+            <h2 className="text-2xl sm:text-3xl font-extrabold">
+              Ready to launch your next event?
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-300 max-w-xl mx-auto">
+              Set up your organization studio, design your event page, and start collecting registrations in minutes.
+            </p>
+            <div className="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                to={organization ? "/dashboard" : "/signup"}
+                className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-slate-900 shadow-sm hover:bg-slate-100 transition"
+              >
+                {organization ? "Go to Dashboard" : "Get Started Free"}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+              {!organization && (
+                <Link
+                  to="/login"
+                  className="inline-flex w-full sm:w-auto items-center justify-center rounded-xl border border-slate-700 bg-slate-800/60 px-6 py-3 text-sm font-semibold text-white hover:bg-slate-800 transition"
+                >
+                  Organization Login
+                </Link>
+              )}
+            </div>
+          </div>
+        </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50 py-6 px-4 text-center text-xs text-slate-500 flex flex-wrap items-center justify-center gap-4">
-        <span>EventHub — Event Management &amp; Registration Platform</span>
-        <Link
-          to="/admin/login"
-          className="font-semibold text-slate-600 hover:text-indigo-600 transition"
-        >
-          Platform Admin
-        </Link>
-      </footer>
+        <footer className="border-t border-slate-200 bg-white py-6 px-4 sm:px-6">
+          <div className="mx-auto max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <span>
+              <strong className="font-semibold text-slate-800">EventHub</strong> — Event Management &amp; Registration Platform
+            </span>
+            <div className="flex items-center gap-5">
+              <Link to="/login" className="hover:text-indigo-600 transition">
+                Organizer Login
+              </Link>
+              <Link to="/signup" className="hover:text-indigo-600 transition">
+                Sign Up
+              </Link>
+              <Link
+                to="/admin/login"
+                className="font-semibold text-slate-600 hover:text-indigo-600 transition"
+              >
+                Platform Admin
+              </Link>
+            </div>
+          </div>
+        </footer>
     </div>
   );
 }
