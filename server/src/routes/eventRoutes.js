@@ -16,6 +16,10 @@ import {
   saveEventFormFields,
 } from "../controllers/formBuilderController.js";
 import {
+  getEventTickets,
+  saveEventTickets,
+} from "../controllers/ticketController.js";
+import {
   requireAuth,
   requireEventOwner,
 } from "../middleware/authMiddleware.js";
@@ -45,5 +49,8 @@ router.post(
 
 router.get("/:id/form-fields", requireEventOwner, getEventFormFields);
 router.put("/:id/form-fields", requireEventOwner, saveEventFormFields);
+
+router.get("/:id/tickets", requireEventOwner, getEventTickets);
+router.put("/:id/tickets", requireEventOwner, saveEventTickets);
 
 export default router;

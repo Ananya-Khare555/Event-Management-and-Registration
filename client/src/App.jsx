@@ -10,6 +10,7 @@ import CreateEventPage from "./pages/CreateEventPage";
 import EventWorkspacePage from "./pages/EventWorkspacePage";
 import LandingPageBuilderPage from "./pages/LandingPageBuilderPage";
 import FormBuilderPage from "./pages/FormBuilderPage";
+import TicketSettingsPage from "./pages/TicketSettingsPage";
 
 export default function App() {
   return (
@@ -78,6 +79,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <FormBuilderPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/:id/tickets"
+            element={
+              <ProtectedRoute>
+                <TicketSettingsPage />
               </ProtectedRoute>
             }
           />

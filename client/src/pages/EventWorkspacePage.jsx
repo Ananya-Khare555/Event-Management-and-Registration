@@ -190,8 +190,9 @@ export default function EventWorkspacePage() {
       title: "4. Ticket Categories & Limits",
       description: "Configure free ticket passes & seat capacity.",
       icon: Ticket,
-      status: "Pending setup",
-      active: false,
+      status: "Open Tickets",
+      active: true,
+      to: `/events/${id}/tickets`,
     },
     {
       title: "5. Publish & Participants",
@@ -306,6 +307,13 @@ export default function EventWorkspacePage() {
             >
               <ClipboardList className="h-4 w-4" />
               Form Builder
+            </Link>
+            <Link
+              to={`/events/${id}/tickets`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-emerald-700 hover:bg-emerald-100 transition"
+            >
+              <Ticket className="h-4 w-4" />
+              Tickets
             </Link>
             <button
               type="button"

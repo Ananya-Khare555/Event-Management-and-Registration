@@ -158,6 +158,16 @@ export async function createEvent(req, res, next) {
         formFields: {
           create: defaultFields,
         },
+        ticketCategories: {
+          create: [
+            {
+              name: "General Admission",
+              description: "Free standard entry pass",
+              quantity: 100,
+              order: 0,
+            },
+          ],
+        },
       },
     });
 
