@@ -139,18 +139,19 @@ export default function HomePage() {
             </div>
 
             {/* Product Preview Showcase Card */}
-            <div className="mt-14 mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white shadow-elevated overflow-hidden">
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-2.5">
-                <div className="flex items-center gap-1.5">
+            <div className="mt-14 mx-auto max-w-4xl rounded-2xl border border-slate-200/90 bg-white shadow-elevated overflow-hidden ring-1 ring-slate-900/5">
+              <div className="flex items-center justify-between gap-2 border-b border-slate-200 bg-slate-50/90 px-4 py-2.5">
+                <div className="flex items-center gap-1.5 shrink-0">
                   <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                   <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
                   <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
                 </div>
-                <span className="rounded-md bg-white border border-slate-200 px-3 py-0.5 text-[11px] font-medium text-slate-500">
+                <span className="truncate max-w-[190px] sm:max-w-none rounded-md bg-white border border-slate-200 px-3 py-0.5 text-[11px] font-medium text-slate-500">
                   eventhub.app/event/techfest-2027
                 </span>
-                <span className="text-[11px] font-semibold text-emerald-600">
-                  Live Preview
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 shrink-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  Live
                 </span>
               </div>
 

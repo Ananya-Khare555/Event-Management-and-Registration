@@ -258,7 +258,7 @@ export default function DashboardPage() {
                     <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {label}
                     </p>
-                    <p className="mt-2 text-3xl font-extrabold text-slate-900">
+                    <p className="mt-2 text-3xl font-extrabold text-slate-900 tabular-nums">
                       {value}
                     </p>
                     <p className="mt-1 text-xs text-slate-500">{hint}</p>
@@ -277,28 +277,28 @@ export default function DashboardPage() {
               {/* Upcoming & Past Events */}
               <section className="lg:col-span-2 rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-soft">
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4">
-                  <div className="inline-flex rounded-xl bg-slate-100 p-1">
+                  <div className="flex sm:inline-flex rounded-xl bg-slate-100 p-1 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setActiveTab("upcoming")}
-                      className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+                      className={`flex-1 sm:flex-initial rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${
                         activeTab === "upcoming"
                           ? "bg-white text-slate-900 shadow-sm"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
-                      Upcoming Events ({upcomingEvents.length})
+                      Upcoming ({upcomingEvents.length})
                     </button>
                     <button
                       type="button"
                       onClick={() => setActiveTab("past")}
-                      className={`rounded-lg px-3.5 py-1.5 text-sm font-semibold transition ${
+                      className={`flex-1 sm:flex-initial rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${
                         activeTab === "past"
                           ? "bg-white text-slate-900 shadow-sm"
                           : "text-slate-600 hover:text-slate-900"
                       }`}
                     >
-                      Past Events ({pastEvents.length})
+                      Past ({pastEvents.length})
                     </button>
                   </div>
 

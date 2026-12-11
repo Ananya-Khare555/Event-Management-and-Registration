@@ -218,11 +218,11 @@ export default function AdminDashboardPage() {
         {/* Tabs & Search */}
         <section className="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-slate-200 p-4 sm:p-5">
-            <div className="inline-flex rounded-xl bg-slate-100 p-1">
+            <div className="flex sm:inline-flex rounded-xl bg-slate-100 p-1 w-full sm:w-auto">
               <button
                 type="button"
                 onClick={() => setActiveTab("organizations")}
-                className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+                className={`flex-1 sm:flex-initial rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${
                   activeTab === "organizations"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"
@@ -233,7 +233,7 @@ export default function AdminDashboardPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab("events")}
-                className={`rounded-lg px-4 py-1.5 text-sm font-semibold transition ${
+                className={`flex-1 sm:flex-initial rounded-lg px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition ${
                   activeTab === "events"
                     ? "bg-white text-slate-900 shadow-sm"
                     : "text-slate-600 hover:text-slate-900"

@@ -67,26 +67,31 @@ export default function DashboardLayout({ children }) {
           New Event
         </Link>
 
-        <nav className="mt-5 space-y-1">
-          {navLinks.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              end={to === "/events"}
-              onClick={() => setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                  isActive
-                    ? "bg-indigo-50 text-indigo-700 font-semibold shadow-2xs ring-1 ring-inset ring-indigo-100"
-                    : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
-                }`
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
+        <div className="mt-6">
+          <p className="px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            Workspace
+          </p>
+          <nav className="mt-2 space-y-1">
+            {navLinks.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                end={to === "/events"}
+                onClick={() => setSidebarOpen(false)}
+                className={({ isActive }) =>
+                  `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    isActive
+                      ? "bg-indigo-50/90 text-indigo-700 font-semibold shadow-2xs ring-1 ring-inset ring-indigo-200/70"
+                      : "text-slate-600 hover:bg-slate-100/80 hover:text-slate-900"
+                  }`
+                }
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
       </div>
 
       <div className="border-t border-slate-200/80 pt-4 space-y-3">
@@ -126,10 +131,10 @@ export default function DashboardLayout({ children }) {
   );
 
   return (
-    <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:block lg:w-64 lg:shrink-0">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-50/80 flex">
+      {/* Desktop Sidebar — Fixed to viewport so it stays visible on scroll */}
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-64">
+        <div className="h-full">{sidebarContent}</div>
       </aside>
 
       {/* Mobile Drawer */}
@@ -154,8 +159,8 @@ export default function DashboardLayout({ children }) {
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/90 backdrop-blur-md px-4 py-3 lg:hidden">
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-64">
+        <header className="sticky top-0 z-20 flex items-center justify-between border-b border-slate-200/80 bg-white/95 backdrop-blur-md px-4 py-3 lg:hidden">
           <button
             type="button"
             onClick={() => setSidebarOpen(true)}
@@ -164,9 +169,12 @@ export default function DashboardLayout({ children }) {
           >
             <Menu className="h-5 w-5" />
           </button>
-          <span className="text-sm font-bold text-slate-900 truncate max-w-[200px]">
-            {organization?.name}
-          </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 shrink-0" />
+            <span className="text-sm font-bold text-slate-900 truncate max-w-[200px]">
+              {organization?.name}
+            </span>
+          </div>
           <button
             type="button"
             onClick={handleLogout}
