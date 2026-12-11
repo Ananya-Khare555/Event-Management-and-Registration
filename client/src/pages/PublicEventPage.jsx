@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowDown,
   Building2,
   CalendarDays,
   Check,
-  CheckCircle2,
   Lock,
   Share2,
   Ticket,
@@ -19,6 +18,7 @@ import { resolveMediaUrl } from "../lib/media";
 
 export default function PublicEventPage() {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
@@ -26,7 +26,8 @@ export default function PublicEventPage() {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
   const [formValues, setFormValues] = useState({});
   const [formErrors, setFormErrors] = useState({});
-  const [submitNotice, setSubmitNotice] = useState("");
+  const [submitError, setSubmitError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const loadPublicEvent = useCallback(async () => {
@@ -61,12 +62,12 @@ export default function PublicEventPage() {
   function handleFieldChange(key, value) {
     setFormValues((prev) => ({ ...prev, [key]: value }));
     setFormErrors((prev) => ({ ...prev, [key]: "" }));
-    setSubmitNotice("");
+    setSubmitError("");
   }
 
-  function handleRegisterSubmit(e) {
+  async function handleRegisterSubmit(e) {
     e.preventDefault();
-    setSubmitNotice("");
+    setSubmitError("");
 
     const fields = data?.formFields || [];
     const errors = validateClientFormResponses(fields, formValues);
@@ -76,9 +77,36 @@ export default function PublicEventPage() {
     setFormErrors(errors);
     if (Object.keys(errors).length > 0) return;
 
-    setSubmitNotice(
-      "Validation passed! Participant registration submission, confirmation ID, and confirmation email will go live in Phase 8."
-    );
+    setSubmitting(true);
+    try {
+      const res = await apiRequest(`/public/events/${encodeURIComponent(slug)}/register`, {
+        method: "POST",
+        body: JSON.stringify({
+          ticketCategoryId: selectedCategoryId,
+          responses: formValues,
+        }),
+      });
+
+      navigate(
+        `/event/${encodeURIComponent(slug)}/confirmation/${res.registration.registrationCode}`,
+        {
+          state: {
+            registration: res.registration,
+            emailSent: res.emailSent,
+          },
+        }
+      );
+    } catch (err) {
+      if (err.data?.errors) {
+        setFormErrors(err.data.errors);
+      }
+      setSubmitError(err.message || "Could not complete registration");
+      if (err.status === 409) {
+        loadPublicEvent();
+      }
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   if (loading) {
@@ -300,10 +328,10 @@ export default function PublicEventPage() {
                   2. Participant Details
                 </h3>
 
-                {submitNotice && (
-                  <div className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs sm:text-sm font-medium text-emerald-800">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-emerald-600" />
-                    <span>{submitNotice}</span>
+                {submitError && (
+                  <div className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs sm:text-sm font-medium text-red-700">
+                    <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-red-600" />
+                    <span>{submitError}</span>
                   </div>
                 )}
 
@@ -313,6 +341,10 @@ export default function PublicEventPage() {
                   errors={formErrors}
                   onChange={handleFieldChange}
                   onSubmit={handleRegisterSubmit}
+                  submitLabel={
+                    submitting ? "Completing registration..." : "Complete Registration"
+                  }
+                  submitting={submitting}
                   primaryColor={primaryColor}
                 />
               </div>

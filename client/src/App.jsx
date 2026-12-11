@@ -12,6 +12,7 @@ import LandingPageBuilderPage from "./pages/LandingPageBuilderPage";
 import FormBuilderPage from "./pages/FormBuilderPage";
 import TicketSettingsPage from "./pages/TicketSettingsPage";
 import PublicEventPage from "./pages/PublicEventPage";
+import RegistrationConfirmationPage from "./pages/RegistrationConfirmationPage";
 
 export default function App() {
   return (
@@ -92,6 +93,10 @@ export default function App() {
             }
           />
           <Route path="/event/:slug" element={<PublicEventPage />} />
+          <Route
+            path="/event/:slug/confirmation/:code"
+            element={<RegistrationConfirmationPage />}
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

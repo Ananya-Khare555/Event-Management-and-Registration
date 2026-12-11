@@ -46,8 +46,10 @@ export function createApp() {
   });
 
   app.use((err, _req, res, _next) => {
-    console.error("Unhandled server error:", err);
     const status = err.statusCode || 500;
+    if (status >= 500) {
+      console.error("Unhandled server error:", err);
+    }
     res.status(status).json({
       message: err.message || "Internal server error",
     });
