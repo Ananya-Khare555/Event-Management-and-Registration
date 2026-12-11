@@ -68,6 +68,7 @@ export function uploadEventMedia(req, res, next) {
   const handler = upload.fields([
     { name: "banner", maxCount: 1 },
     { name: "logo", maxCount: 1 },
+    { name: "gallery", maxCount: 6 },
   ]);
 
   handler(req, res, (err) => {
@@ -85,17 +86,56 @@ export function uploadEventMedia(req, res, next) {
   });
 }
 
+const ALLOWED_DOCUMENT_TYPES = new Set([
+  "application/pdf",
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+const documentUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_FILE_SIZE_BYTES },
+  fileFilter: (_req, file, cb) => {
+    if (!ALLOWED_DOCUMENT_TYPES.has(file.mimetype)) {
+      const err = new Error("Only PDF, JPG, PNG, or WebP files are allowed");
+      err.statusCode = 400;
+      return cb(err);
+    }
+    cb(null, true);
+  },
+});
+
+export function uploadSingleDocument(fieldName) {
+  return (req, res, next) => {
+    documentUpload.single(fieldName)(req, res, (err) => {
+      if (!err) return next();
+
+      if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+        return res
+          .status(400)
+          .json({ message: "File size must be 5 MB or smaller" });
+      }
+
+      return res
+        .status(err.statusCode || 400)
+        .json({ message: err.message || "Invalid file upload" });
+    });
+  };
+}
+
 function getExtensionFromMime(mimetype) {
   const map = {
     "image/jpeg": ".jpg",
     "image/png": ".png",
     "image/webp": ".webp",
     "image/gif": ".gif",
+    "application/pdf": ".pdf",
   };
-  return map[mimetype] || ".png";
+  return map[mimetype] || ".bin";
 }
 
-export async function saveImageFile(file, folder = "general") {
+export async function saveUploadedFile(file, folder = "general", resourceType = "image") {
   if (!file) return null;
 
   if (hasCloudinaryConfig) {
@@ -103,7 +143,7 @@ export async function saveImageFile(file, folder = "general") {
       const stream = cloudinary.uploader.upload_stream(
         {
           folder: `eventhub/${folder}`,
-          resource_type: "image",
+          resource_type: resourceType,
         },
         (error, uploadResult) => {
           if (error) return reject(error);
@@ -124,4 +164,12 @@ export async function saveImageFile(file, folder = "general") {
 
   await fs.promises.writeFile(fullPath, file.buffer);
   return `/uploads/${folder}/${filename}`;
+}
+
+export async function saveImageFile(file, folder = "general") {
+  return saveUploadedFile(file, folder, "image");
+}
+
+export async function saveDocumentFile(file, folder = "submissions") {
+  return saveUploadedFile(file, folder, "auto");
 }

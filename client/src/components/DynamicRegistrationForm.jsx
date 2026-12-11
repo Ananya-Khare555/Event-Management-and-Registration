@@ -1,15 +1,20 @@
-import { Loader2 } from "lucide-react";
+import { useState } from "react";
+import { CheckCircle2, FileUp, Loader2, Trash2 } from "lucide-react";
 
 export default function DynamicRegistrationForm({
   fields = [],
   values = {},
   errors = {},
   onChange,
+  onFileUpload,
   onSubmit,
   submitLabel = "Complete Registration",
   submitting = false,
   primaryColor = "#4f46e5",
 }) {
+  const [uploadingKey, setUploadingKey] = useState("");
+  const [uploadErrors, setUploadErrors] = useState({});
+
   function handleFieldChange(fieldKey, nextVal) {
     if (onChange) {
       onChange(fieldKey, nextVal);
@@ -24,12 +29,61 @@ export default function DynamicRegistrationForm({
     handleFieldChange(fieldKey, next);
   }
 
+  async function handleFileSelect(fieldKey, e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const allowed = new Set([
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ]);
+    if (!allowed.has(file.type)) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [fieldKey]: "Only PDF, JPG, PNG, or WebP files are allowed",
+      }));
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [fieldKey]: "File must be 5 MB or smaller",
+      }));
+      return;
+    }
+
+    setUploadErrors((prev) => ({ ...prev, [fieldKey]: "" }));
+
+    if (!onFileUpload) {
+      // Preview mode inside Form Builder
+      handleFieldChange(fieldKey, `/uploads/preview/${file.name}`);
+      return;
+    }
+
+    setUploadingKey(fieldKey);
+    try {
+      const url = await onFileUpload(file);
+      if (url) {
+        handleFieldChange(fieldKey, url);
+      }
+    } catch (err) {
+      setUploadErrors((prev) => ({
+        ...prev,
+        [fieldKey]: err.message || "File upload failed",
+      }));
+    } finally {
+      setUploadingKey("");
+    }
+  }
+
   return (
     <form onSubmit={onSubmit} className="space-y-4" noValidate>
       {fields.map((field) => {
         const key = field.fieldKey;
         const value = values[key] ?? (field.type === "CHECKBOX" ? [] : "");
-        const errorMsg = errors[key];
+        const errorMsg = uploadErrors[key] || errors[key];
         const baseInputClass = `mt-1.5 w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm transition focus:outline-none focus:ring-2 ${
           errorMsg
             ? "border-red-300 focus:border-red-500 focus:ring-red-500/20"
@@ -43,7 +97,47 @@ export default function DynamicRegistrationForm({
               {field.required && <span className="ml-1 text-red-500">*</span>}
             </label>
 
-            {field.type === "LONG_TEXT" ? (
+            {field.type === "FILE" ? (
+              <div className="mt-1.5">
+                {value ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs font-medium text-emerald-800">
+                    <span className="inline-flex items-center gap-2 truncate">
+                      <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                      <span className="truncate">
+                        Uploaded: {String(value).split("/").pop()}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleFieldChange(key, "")}
+                      className="rounded p-1 text-slate-500 hover:bg-white hover:text-red-600"
+                      aria-label="Remove uploaded file"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/40 transition">
+                    {uploadingKey === key ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-indigo-600 shrink-0" />
+                    ) : (
+                      <FileUp className="h-4 w-4 text-indigo-600 shrink-0" />
+                    )}
+                    <span>
+                      {uploadingKey === key
+                        ? "Uploading file..."
+                        : field.placeholder || "Upload PDF or Image (max 5 MB)"}
+                    </span>
+                    <input
+                      type="file"
+                      accept=".pdf,image/png,image/jpeg,image/webp"
+                      onChange={(e) => handleFileSelect(key, e)}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+            ) : field.type === "LONG_TEXT" ? (
               <textarea
                 rows={3}
                 value={value}
@@ -136,7 +230,7 @@ export default function DynamicRegistrationForm({
 
       <button
         type="submit"
-        disabled={submitting || fields.length === 0}
+        disabled={submitting || Boolean(uploadingKey) || fields.length === 0}
         style={{ backgroundColor: primaryColor }}
         className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition disabled:opacity-60"
       >

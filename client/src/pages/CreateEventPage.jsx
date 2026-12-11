@@ -62,12 +62,14 @@ export default function CreateEventPage() {
     venueOrLocation: "",
     organizerDetails: organization?.name || "",
     contactInfo: organization?.email || "",
+    promoVideoUrl: "",
   });
 
   const [bannerFile, setBannerFile] = useState(null);
   const [bannerPreview, setBannerPreview] = useState("");
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState("");
+  const [galleryItems, setGalleryItems] = useState([]); // { file, preview }
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
   const [checkingSlug, setCheckingSlug] = useState(false);
@@ -270,6 +272,12 @@ export default function CreateEventPage() {
       payload.append("contactInfo", form.contactInfo.trim());
       if (bannerFile) payload.append("banner", bannerFile);
       if (logoFile) payload.append("logo", logoFile);
+      if (form.promoVideoUrl.trim()) {
+        payload.append("promoVideoUrl", form.promoVideoUrl.trim());
+      }
+      for (const item of galleryItems) {
+        payload.append("gallery", item.file);
+      }
 
       const data = await apiRequest("/events", {
         method: "POST",
@@ -732,6 +740,82 @@ export default function CreateEventPage() {
                 </div>
                 {errors.logo && (
                   <p className="mt-1 text-xs text-red-600">{errors.logo}</p>
+                )}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="promoVideoUrl"
+                  className="block text-sm font-medium text-slate-700"
+                >
+                  Promotional Video Link (optional — YouTube / Vimeo / MP4)
+                </label>
+                <input
+                  id="promoVideoUrl"
+                  name="promoVideoUrl"
+                  type="url"
+                  value={form.promoVideoUrl}
+                  onChange={handleChange}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  className="mt-1.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-slate-700 mb-2">
+                  Additional Event Gallery Images (optional, up to 6)
+                </label>
+                {galleryItems.length > 0 && (
+                  <div className="mb-3 grid grid-cols-3 sm:grid-cols-6 gap-2.5">
+                    {galleryItems.map((item, idx) => (
+                      <div key={idx} className="relative">
+                        <img
+                          src={item.preview}
+                          alt={`Gallery ${idx + 1}`}
+                          className="h-16 w-full rounded-lg object-cover border border-slate-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            URL.revokeObjectURL(item.preview);
+                            setGalleryItems((prev) =>
+                              prev.filter((_, i) => i !== idx)
+                            );
+                          }}
+                          className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 text-red-600 shadow border border-slate-200"
+                          aria-label="Remove gallery image"
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {galleryItems.length < 6 && (
+                  <label className="flex cursor-pointer items-center gap-2.5 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-3 text-xs sm:text-sm font-medium text-slate-600 hover:border-indigo-400 hover:bg-indigo-50/40 transition">
+                    <ImagePlus className="h-4 w-4 text-indigo-600" />
+                    <span>Add Gallery Photos ({galleryItems.length}/6)</span>
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/png,image/jpeg,image/webp,image/gif"
+                      onChange={(e) => {
+                        const files = Array.from(e.target.files || [])
+                          .filter(
+                            (f) =>
+                              f.type.startsWith("image/") &&
+                              f.size <= 5 * 1024 * 1024
+                          )
+                          .slice(0, 6 - galleryItems.length)
+                          .map((file) => ({
+                            file,
+                            preview: URL.createObjectURL(file),
+                          }));
+                        setGalleryItems((prev) => [...prev, ...files]);
+                      }}
+                      className="hidden"
+                    />
+                  </label>
                 )}
               </div>
 

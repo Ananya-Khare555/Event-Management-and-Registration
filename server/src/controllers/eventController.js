@@ -20,6 +20,7 @@ function validateEventInput(body) {
   const organizerDetails = cleanText(body.organizerDetails);
   const contactInfo = cleanText(body.contactInfo);
   const customSlug = cleanText(body.slug);
+  const promoVideoUrl = cleanText(body.promoVideoUrl) || null;
 
   const errors = {};
 
@@ -82,6 +83,7 @@ function validateEventInput(body) {
       organizerDetails,
       contactInfo,
       customSlug,
+      promoVideoUrl,
     },
   };
 }
@@ -116,10 +118,14 @@ export async function createEvent(req, res, next) {
 
     const bannerFile = req.files?.banner?.[0] || null;
     const logoFile = req.files?.logo?.[0] || null;
+    const galleryFiles = Array.isArray(req.files?.gallery)
+      ? req.files.gallery
+      : [];
 
-    const [bannerUrl, logoUrl] = await Promise.all([
+    const [bannerUrl, logoUrl, galleryUrls] = await Promise.all([
       bannerFile ? saveImageFile(bannerFile, "events/banners") : null,
       logoFile ? saveImageFile(logoFile, "events/logos") : null,
+      Promise.all(galleryFiles.map((f) => saveImageFile(f, "events/gallery"))),
     ]);
 
     const landingData = buildDefaultLandingPageData({
@@ -151,6 +157,8 @@ export async function createEvent(req, res, next) {
         contactInfo: data.contactInfo,
         bannerUrl,
         logoUrl,
+        galleryImages: galleryUrls.length > 0 ? galleryUrls : null,
+        promoVideoUrl: data.promoVideoUrl,
         status: "DRAFT",
         landingPage: {
           create: landingData,
@@ -276,10 +284,14 @@ export async function updateMyEvent(req, res, next) {
 
     const bannerFile = req.files?.banner?.[0] || null;
     const logoFile = req.files?.logo?.[0] || null;
+    const galleryFiles = Array.isArray(req.files?.gallery)
+      ? req.files.gallery
+      : [];
 
-    const [uploadedBanner, uploadedLogo] = await Promise.all([
+    const [uploadedBanner, uploadedLogo, uploadedGallery] = await Promise.all([
       bannerFile ? saveImageFile(bannerFile, "events/banners") : null,
       logoFile ? saveImageFile(logoFile, "events/logos") : null,
+      Promise.all(galleryFiles.map((f) => saveImageFile(f, "events/gallery"))),
     ]);
 
     const removeBanner = req.body.removeBanner === "true";
@@ -287,6 +299,21 @@ export async function updateMyEvent(req, res, next) {
 
     const bannerUrl = uploadedBanner ?? (removeBanner ? null : req.event.bannerUrl);
     const logoUrl = uploadedLogo ?? (removeLogo ? null : req.event.logoUrl);
+
+    let keptGallery = Array.isArray(req.event.galleryImages)
+      ? req.event.galleryImages
+      : [];
+    if (typeof req.body.existingGalleryImages === "string") {
+      try {
+        const parsed = JSON.parse(req.body.existingGalleryImages);
+        if (Array.isArray(parsed)) {
+          keptGallery = parsed.filter((u) => typeof u === "string" && u.trim());
+        }
+      } catch {
+        // Keep existing gallery if invalid JSON
+      }
+    }
+    const nextGallery = [...keptGallery, ...uploadedGallery].slice(0, 8);
 
     const updated = await prisma.event.update({
       where: { id: req.event.id },
@@ -304,6 +331,8 @@ export async function updateMyEvent(req, res, next) {
         contactInfo: data.contactInfo,
         bannerUrl,
         logoUrl,
+        galleryImages: nextGallery.length > 0 ? nextGallery : null,
+        promoVideoUrl: data.promoVideoUrl,
       },
     });
 

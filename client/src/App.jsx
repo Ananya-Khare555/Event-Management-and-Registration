@@ -14,6 +14,8 @@ import TicketSettingsPage from "./pages/TicketSettingsPage";
 import PublicEventPage from "./pages/PublicEventPage";
 import RegistrationConfirmationPage from "./pages/RegistrationConfirmationPage";
 import EventManagePage from "./pages/EventManagePage";
+import AdminLoginPage from "./pages/AdminLoginPage";
+import AdminDashboardPage from "./pages/AdminDashboardPage";
 
 export default function App() {
   return (
@@ -106,6 +108,8 @@ export default function App() {
             path="/event/:slug/confirmation/:code"
             element={<RegistrationConfirmationPage />}
           />
+          <Route path="/admin/login" element={<AdminLoginPage />} />
+          <Route path="/admin" element={<AdminDashboardPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

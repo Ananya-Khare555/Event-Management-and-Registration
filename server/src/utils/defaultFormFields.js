@@ -10,6 +10,7 @@ export const VALID_FIELD_TYPES = new Set([
   "RADIO",
   "CHECKBOX",
   "DATE",
+  "FILE",
 ]);
 
 export const OPTION_FIELD_TYPES = new Set(["DROPDOWN", "RADIO", "CHECKBOX"]);
@@ -159,6 +160,17 @@ export function validateDynamicResponses(formFields, rawResponses = {}) {
       }
       if (typeof rules.maxLength === "number" && strVal.length > rules.maxLength) {
         errors[field.fieldKey] = `${field.label} must be at most ${rules.maxLength} characters`;
+        continue;
+      }
+    }
+
+    if (field.type === "FILE") {
+      const isSafeUrl =
+        strVal.startsWith("/uploads/") ||
+        strVal.startsWith("https://") ||
+        strVal.startsWith("http://");
+      if (!isSafeUrl) {
+        errors[field.fieldKey] = `Please upload a valid file for ${field.label}`;
         continue;
       }
     }

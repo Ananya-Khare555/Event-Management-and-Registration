@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import { prisma } from "../config/prisma.js";
 import { sendRegistrationConfirmationEmail } from "../services/emailService.js";
+import { saveDocumentFile } from "../services/uploadService.js";
 import { computeRegistrationStatus } from "../utils/capacity.js";
 import { validateDynamicResponses } from "../utils/defaultFormFields.js";
 import { buildDefaultLandingPageData } from "../utils/defaultLandingPage.js";
@@ -120,6 +121,8 @@ export async function getPublicEventBySlug(req, res, next) {
         contactInfo: event.contactInfo,
         bannerUrl: event.bannerUrl,
         logoUrl: event.logoUrl,
+        galleryImages: Array.isArray(event.galleryImages) ? event.galleryImages : [],
+        promoVideoUrl: event.promoVideoUrl || null,
         status: event.status,
         registrationStart: event.registrationStart,
         registrationEnd: event.registrationEnd,
@@ -305,6 +308,38 @@ export async function registerForPublicEvent(req, res, next) {
           logoUrl: event.organization.logoUrl,
         },
       },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function uploadPublicParticipantFile(req, res, next) {
+  try {
+    const slug = cleanText(req.params.slug).toLowerCase();
+    const event = await prisma.event.findUnique({
+      where: { slug },
+      select: {
+        id: true,
+        status: true,
+        organization: { select: { isActive: true } },
+      },
+    });
+
+    if (!event || event.status !== "PUBLISHED" || !event.organization?.isActive) {
+      return res
+        .status(404)
+        .json({ message: "Event is not accepting file submissions" });
+    }
+
+    if (!req.file) {
+      return res.status(400).json({ message: "Please select a file to upload" });
+    }
+
+    const url = await saveDocumentFile(req.file, "submissions");
+    return res.status(201).json({
+      url,
+      filename: req.file.originalname,
     });
   } catch (error) {
     next(error);

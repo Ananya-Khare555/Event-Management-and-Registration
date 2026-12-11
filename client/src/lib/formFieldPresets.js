@@ -8,6 +8,7 @@ export const FIELD_TYPES = [
   { value: "RADIO", label: "Radio Buttons" },
   { value: "CHECKBOX", label: "Checkboxes" },
   { value: "DATE", label: "Date" },
+  { value: "FILE", label: "File Upload (PDF / Image)" },
 ];
 
 export const OPTION_TYPES = new Set(["DROPDOWN", "RADIO", "CHECKBOX"]);
@@ -80,6 +81,12 @@ export const QUICK_ADD_PRESETS = [
     label: "Address",
     type: "LONG_TEXT",
     placeholder: "Street, city, state",
+    required: false,
+  },
+  {
+    label: "Resume / ID Document",
+    type: "FILE",
+    placeholder: "PDF or Image (max 5 MB)",
     required: false,
   },
 ];

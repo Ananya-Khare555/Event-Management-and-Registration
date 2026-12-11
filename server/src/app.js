@@ -8,6 +8,7 @@ import authRoutes from "./routes/authRoutes.js";
 import dashboardRoutes from "./routes/dashboardRoutes.js";
 import eventRoutes from "./routes/eventRoutes.js";
 import publicRoutes from "./routes/publicRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +41,7 @@ export function createApp() {
   app.use("/api/dashboard", dashboardRoutes);
   app.use("/api/events", eventRoutes);
   app.use("/api/public", publicRoutes);
+  app.use("/api/admin", adminRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Route not found" });

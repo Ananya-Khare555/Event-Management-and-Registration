@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { env } from "../config/env.js";
 
 export const COOKIE_NAME = "eventhub_token";
+export const ADMIN_COOKIE_NAME = "eventhub_admin_token";
 
 export function signAuthToken(payload) {
   return jwt.sign(payload, env.jwtSecret, {

@@ -64,6 +64,8 @@ export default function EventWorkspacePage() {
   const [logoFile, setLogoFile] = useState(null);
   const [logoPreview, setLogoPreview] = useState("");
   const [removeLogo, setRemoveLogo] = useState(false);
+  const [existingGallery, setExistingGallery] = useState([]);
+  const [newGalleryFiles, setNewGalleryFiles] = useState([]);
 
   const [saveError, setSaveError] = useState("");
   const [saveSuccess, setSaveSuccess] = useState("");
@@ -91,9 +93,12 @@ export default function EventWorkspacePage() {
         venueOrLocation: ev.venueOrLocation,
         organizerDetails: ev.organizerDetails,
         contactInfo: ev.contactInfo,
+        promoVideoUrl: ev.promoVideoUrl || "",
       });
       setBannerPreview(resolveMediaUrl(ev.bannerUrl));
       setLogoPreview(resolveMediaUrl(ev.logoUrl));
+      setExistingGallery(Array.isArray(ev.galleryImages) ? ev.galleryImages : []);
+      setNewGalleryFiles([]);
       setBannerFile(null);
       setLogoFile(null);
       setRemoveBanner(false);
@@ -194,6 +199,10 @@ export default function EventWorkspacePage() {
       if (logoFile) payload.append("logo", logoFile);
       if (removeBanner) payload.append("removeBanner", "true");
       if (removeLogo) payload.append("removeLogo", "true");
+      payload.append("existingGalleryImages", JSON.stringify(existingGallery));
+      for (const item of newGalleryFiles) {
+        payload.append("gallery", item.file);
+      }
 
       await apiRequest(`/events/${id}`, {
         method: "PUT",
@@ -829,6 +838,93 @@ export default function EventWorkspacePage() {
                   </label>
                 )}
               </div>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700">
+                Promotional Video Link (optional)
+              </label>
+              <input
+                type="url"
+                name="promoVideoUrl"
+                value={form.promoVideoUrl || ""}
+                onChange={handleChange}
+                placeholder="https://www.youtube.com/watch?v=..."
+                className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                Event Gallery Images (optional)
+              </label>
+              <div className="flex flex-wrap gap-2.5 mb-2">
+                {existingGallery.map((url, idx) => (
+                  <div key={`ex-${idx}`} className="relative">
+                    <img
+                      src={resolveMediaUrl(url)}
+                      alt={`Gallery ${idx + 1}`}
+                      className="h-16 w-20 rounded-lg object-cover border border-slate-200"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setExistingGallery((prev) =>
+                          prev.filter((_, i) => i !== idx)
+                        )
+                      }
+                      className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 text-red-600 shadow border border-slate-200"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+                {newGalleryFiles.map((item, idx) => (
+                  <div key={`new-${idx}`} className="relative">
+                    <img
+                      src={item.preview}
+                      alt="New gallery"
+                      className="h-16 w-20 rounded-lg object-cover border border-indigo-300"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        URL.revokeObjectURL(item.preview);
+                        setNewGalleryFiles((prev) =>
+                          prev.filter((_, i) => i !== idx)
+                        );
+                      }}
+                      className="absolute -right-1.5 -top-1.5 rounded-full bg-white p-0.5 text-red-600 shadow border border-slate-200"
+                    >
+                      <Trash2 className="h-3 w-3" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+              {existingGallery.length + newGalleryFiles.length < 6 && (
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-300 px-4 py-2.5 text-xs font-medium text-slate-600 hover:bg-slate-50">
+                  <ImagePlus className="h-4 w-4 text-indigo-600" />
+                  Add Gallery Photos
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => {
+                      const remaining =
+                        6 - (existingGallery.length + newGalleryFiles.length);
+                      const added = Array.from(e.target.files || [])
+                        .filter((f) => f.type.startsWith("image/"))
+                        .slice(0, remaining)
+                        .map((file) => ({
+                          file,
+                          preview: URL.createObjectURL(file),
+                        }));
+                      setNewGalleryFiles((prev) => [...prev, ...added]);
+                    }}
+                    className="hidden"
+                  />
+                </label>
+              )}
             </div>
 
             <div className="flex justify-end gap-3 pt-2">

@@ -65,6 +65,16 @@ export default function PublicEventPage() {
     setSubmitError("");
   }
 
+  async function handleParticipantFileUpload(file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    const res = await apiRequest(`/public/events/${encodeURIComponent(slug)}/upload`, {
+      method: "POST",
+      body: fd,
+    });
+    return res.url;
+  }
+
   async function handleRegisterSubmit(e) {
     e.preventDefault();
     setSubmitError("");
@@ -340,6 +350,7 @@ export default function PublicEventPage() {
                   values={formValues}
                   errors={formErrors}
                   onChange={handleFieldChange}
+                  onFileUpload={handleParticipantFileUpload}
                   onSubmit={handleRegisterSubmit}
                   submitLabel={
                     submitting ? "Completing registration..." : "Complete Registration"

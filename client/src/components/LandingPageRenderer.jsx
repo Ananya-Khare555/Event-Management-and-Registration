@@ -21,6 +21,28 @@ const FONT_CLASS_MAP = {
   mono: "font-mono",
 };
 
+function toEmbedVideoUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return null;
+  try {
+    const u = new URL(rawUrl);
+    if (u.hostname.includes("youtube.com")) {
+      const v = u.searchParams.get("v");
+      return v ? `https://www.youtube.com/embed/${v}` : null;
+    }
+    if (u.hostname.includes("youtu.be")) {
+      const id = u.pathname.replace("/", "");
+      return id ? `https://www.youtube.com/embed/${id}` : null;
+    }
+    if (u.hostname.includes("vimeo.com")) {
+      const id = u.pathname.split("/").filter(Boolean)[0];
+      return id ? `https://player.vimeo.com/video/${id}` : null;
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function FaqAccordion({ items }) {
   const [openIndex, setOpenIndex] = useState(0);
   if (!items || items.length === 0) return null;
@@ -479,6 +501,67 @@ export default function LandingPageRenderer({
             {renderSectionBody(section, primaryColor, accentColor)}
           </section>
         ))}
+
+        {/* Promotional Video (if configured) */}
+        {event.promoVideoUrl && (
+          <section className={`${cardSurface} rounded-2xl p-6 space-y-4`}>
+            <div className="flex items-center gap-2.5">
+              <span
+                className="h-5 w-1.5 rounded-full"
+                style={{ backgroundColor: primaryColor }}
+              />
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                Event Highlights Video
+              </h2>
+            </div>
+            {toEmbedVideoUrl(event.promoVideoUrl) ? (
+              <div className="aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-black">
+                <iframe
+                  src={toEmbedVideoUrl(event.promoVideoUrl)}
+                  title="Event Promotional Video"
+                  className="h-full w-full"
+                  allowFullScreen
+                />
+              </div>
+            ) : (
+              <a
+                href={event.promoVideoUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+                style={{ color: primaryColor }}
+              >
+                Watch Promotional Video
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            )}
+          </section>
+        )}
+
+        {/* Event Photo Gallery (if configured) */}
+        {Array.isArray(event.galleryImages) && event.galleryImages.length > 0 && (
+          <section className={`${cardSurface} rounded-2xl p-6 space-y-4`}>
+            <div className="flex items-center gap-2.5">
+              <span
+                className="h-5 w-1.5 rounded-full"
+                style={{ backgroundColor: primaryColor }}
+              />
+              <h2 className="text-lg sm:text-xl font-bold text-slate-900">
+                Event Gallery
+              </h2>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+              {event.galleryImages.map((imgUrl, idx) => (
+                <img
+                  key={idx}
+                  src={resolveMediaUrl(imgUrl)}
+                  alt={`${event.title} gallery ${idx + 1}`}
+                  className="h-44 w-full rounded-xl object-cover border border-slate-200"
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* Slot for Ticket Categories & Dynamic Registration Form (Phase 7) */}
         {children}

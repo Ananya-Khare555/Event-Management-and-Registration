@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
+  BarChart3,
   Calendar,
   Download,
   ExternalLink,
@@ -17,6 +18,7 @@ import {
 import DashboardLayout from "../components/DashboardLayout";
 import { apiRequest } from "../lib/api";
 import { EVENT_STATUS_STYLES, formatDateTime } from "../lib/formatters";
+import { resolveMediaUrl } from "../lib/media";
 
 const API_BASE = import.meta.env.VITE_API_URL || "/api";
 
@@ -82,9 +84,14 @@ export default function EventManagePage() {
 
   const event = data?.event;
   const stats = data?.stats;
+  const registrationsOverTime = data?.registrationsOverTime || [];
   const formFields = data?.formFields || [];
   const registrations = data?.registrations || [];
   const categories = stats?.categories || [];
+  const maxDailyCount = Math.max(
+    1,
+    ...registrationsOverTime.map((d) => d.count)
+  );
   const hasFilters = Boolean(search || ticketCategoryId || startDate || endDate);
 
   const statusStyle =
@@ -239,6 +246,51 @@ export default function EventManagePage() {
                     <p className="text-xs text-slate-500">
                       {cat.registeredCount} of {cat.quantity} seats claimed
                     </p>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* Registrations Over Time Chart */}
+        {registrationsOverTime.length > 0 && (
+          <section className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-soft space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-indigo-600" />
+                Registrations Over Time
+              </h2>
+              <span className="text-xs text-slate-500">
+                Daily sign-ups ({registrationsOverTime.length} day
+                {registrationsOverTime.length === 1 ? "" : "s"})
+              </span>
+            </div>
+
+            <div className="flex items-end gap-2 sm:gap-3 h-40 pt-4 pb-1 overflow-x-auto border-b border-slate-100">
+              {registrationsOverTime.map((point) => {
+                const heightPct = Math.max(
+                  10,
+                  Math.round((point.count / maxDailyCount) * 100)
+                );
+                return (
+                  <div
+                    key={point.date}
+                    className="group flex-1 min-w-[44px] flex flex-col items-center justify-end h-full gap-1.5"
+                  >
+                    <span className="text-[11px] font-bold text-indigo-700">
+                      {point.count}
+                    </span>
+                    <div className="w-full max-w-[42px] flex-1 flex items-end">
+                      <div
+                        className="w-full rounded-t-lg bg-gradient-to-t from-indigo-600 to-violet-500 group-hover:opacity-90 transition-all"
+                        style={{ height: `${heightPct}%` }}
+                        title={`${point.date}: ${point.count} registration(s)`}
+                      />
+                    </div>
+                    <span className="text-[10px] font-medium text-slate-500 whitespace-nowrap">
+                      {point.date.slice(5)}
+                    </span>
                   </div>
                 );
               })}
@@ -425,21 +477,34 @@ export default function EventManagePage() {
               </div>
 
               <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200">
-                {formFields.map((field) => (
-                  <div
-                    key={field.id || field.fieldKey}
-                    className="grid grid-cols-3 gap-3 px-4 py-2.5 text-xs sm:text-sm"
-                  >
-                    <dt className="font-semibold text-slate-500">
-                      {field.label}
-                    </dt>
-                    <dd className="col-span-2 font-medium text-slate-900 break-words">
-                      {formatAnswer(
-                        selectedParticipant.responses?.[field.fieldKey]
-                      )}
-                    </dd>
-                  </div>
-                ))}
+                {formFields.map((field) => {
+                  const val = selectedParticipant.responses?.[field.fieldKey];
+                  return (
+                    <div
+                      key={field.id || field.fieldKey}
+                      className="grid grid-cols-3 gap-3 px-4 py-2.5 text-xs sm:text-sm"
+                    >
+                      <dt className="font-semibold text-slate-500">
+                        {field.label}
+                      </dt>
+                      <dd className="col-span-2 font-medium text-slate-900 break-words">
+                        {field.type === "FILE" && val ? (
+                          <a
+                            href={resolveMediaUrl(String(val))}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:underline"
+                          >
+                            Open Uploaded File
+                            <ExternalLink className="h-3.5 w-3.5" />
+                          </a>
+                        ) : (
+                          formatAnswer(val)
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
               </dl>
             </div>
           </div>

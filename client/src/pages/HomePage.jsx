@@ -280,8 +280,14 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-slate-200 bg-slate-50 py-6 text-center text-xs text-slate-500">
-        EventHub — Event Management &amp; Registration Platform
+      <footer className="border-t border-slate-200 bg-slate-50 py-6 px-4 text-center text-xs text-slate-500 flex flex-wrap items-center justify-center gap-4">
+        <span>EventHub — Event Management &amp; Registration Platform</span>
+        <Link
+          to="/admin/login"
+          className="font-semibold text-slate-600 hover:text-indigo-600 transition"
+        >
+          Platform Admin
+        </Link>
       </footer>
     </div>
   );

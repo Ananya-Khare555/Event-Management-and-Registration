@@ -64,7 +64,7 @@ export async function getEventRegistrations(req, res, next) {
   try {
     const where = buildRegistrationWhere(req.event.id, req.query);
 
-    const [categories, formFields, registrations] = await Promise.all([
+    const [categories, formFields, registrations, allRegDates] = await Promise.all([
       prisma.ticketCategory.findMany({
         where: { eventId: req.event.id },
         orderBy: { order: "asc" },
@@ -85,7 +85,21 @@ export async function getEventRegistrations(req, res, next) {
           },
         },
       }),
+      prisma.registration.findMany({
+        where: { eventId: req.event.id },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true },
+      }),
     ]);
+
+    const dailyCounts = new Map();
+    for (const r of allRegDates) {
+      const day = new Date(r.createdAt).toISOString().slice(0, 10);
+      dailyCounts.set(day, (dailyCounts.get(day) || 0) + 1);
+    }
+    const registrationsOverTime = Array.from(dailyCounts.entries()).map(
+      ([date, count]) => ({ date, count })
+    );
 
     const stats = computeRegistrationStatus(req.event, categories);
 
@@ -97,6 +111,7 @@ export async function getEventRegistrations(req, res, next) {
         status: req.event.status,
       },
       stats,
+      registrationsOverTime,
       formFields,
       registrations,
     });
