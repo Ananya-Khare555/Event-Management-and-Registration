@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Building2,
   CalendarDays,
+  CalendarPlus,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -29,6 +30,7 @@ export default function DashboardLayout({ children }) {
 
   const navLinks = [
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { to: "/events/new", label: "Create Event", icon: CalendarPlus },
   ];
 
   const logoSrc = resolveMediaUrl(organization?.logoUrl);
