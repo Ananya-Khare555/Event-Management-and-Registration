@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertCircle,
@@ -70,7 +70,45 @@ export default function CreateEventPage() {
   const [logoPreview, setLogoPreview] = useState("");
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [checkingSlug, setCheckingSlug] = useState(false);
+  const [slugAvailable, setSlugAvailable] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    const candidate = form.slug.trim();
+    if (!candidate || !/^[a-z0-9-]+$/.test(candidate)) {
+      setSlugAvailable(null);
+      setCheckingSlug(false);
+      return;
+    }
+
+    let cancelled = false;
+    setCheckingSlug(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await apiRequest(
+          `/events/check-slug?slug=${encodeURIComponent(candidate)}`
+        );
+        if (cancelled) return;
+        setSlugAvailable(res.available);
+        if (!res.available) {
+          setErrors((prev) => ({
+            ...prev,
+            slug: "This public URL slug is already taken",
+          }));
+        }
+      } catch {
+        if (!cancelled) setSlugAvailable(null);
+      } finally {
+        if (!cancelled) setCheckingSlug(false);
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [form.slug]);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -182,11 +220,32 @@ export default function CreateEventPage() {
     return Object.keys(nextErrors).length === 0;
   }
 
-  function goNext(e) {
+  async function goNext(e) {
     if (e) e.preventDefault();
-    if (validateStep(step)) {
-      setStep((prev) => Math.min(prev + 1, 3));
+    if (!validateStep(step)) return;
+
+    if (step === 1 && form.slug.trim()) {
+      setCheckingSlug(true);
+      try {
+        const res = await apiRequest(
+          `/events/check-slug?slug=${encodeURIComponent(form.slug.trim())}`
+        );
+        setSlugAvailable(res.available);
+        if (!res.available) {
+          setErrors((prev) => ({
+            ...prev,
+            slug: "This public URL slug is already taken",
+          }));
+          return;
+        }
+      } catch {
+        // Fall through to server validation if check fails transiently
+      } finally {
+        setCheckingSlug(false);
+      }
     }
+
+    setStep((prev) => Math.min(prev + 1, 3));
   }
 
   async function handleSubmit(e) {
@@ -369,9 +428,17 @@ export default function CreateEventPage() {
                       className="w-full px-3 py-2.5 text-sm focus:outline-none"
                     />
                   </div>
-                  {errors.slug && (
+                  {errors.slug ? (
                     <p className="mt-1 text-xs text-red-600">{errors.slug}</p>
-                  )}
+                  ) : checkingSlug ? (
+                    <p className="mt-1 text-xs text-slate-500">
+                      Checking URL availability...
+                    </p>
+                  ) : slugAvailable === true && form.slug.trim() ? (
+                    <p className="mt-1 text-xs text-emerald-600">
+                      URL slug is available
+                    </p>
+                  ) : null}
                 </div>
               </div>
 

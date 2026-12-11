@@ -162,6 +162,27 @@ export async function createEvent(req, res, next) {
   }
 }
 
+export async function checkEventSlug(req, res, next) {
+  try {
+    const rawSlug = cleanText(req.query.slug);
+    const excludeId = cleanText(req.query.excludeId) || null;
+    if (!rawSlug) {
+      return res.status(400).json({ message: "Slug is required", available: false });
+    }
+
+    const normalized = toSlug(rawSlug);
+    const existing = await prisma.event.findUnique({
+      where: { slug: normalized },
+      select: { id: true },
+    });
+
+    const available = !existing || existing.id === excludeId;
+    return res.json({ slug: normalized, available });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function listMyEvents(req, res, next) {
   try {
     const events = await prisma.event.findMany({

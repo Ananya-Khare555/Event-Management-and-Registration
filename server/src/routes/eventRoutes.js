@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  checkEventSlug,
   createEvent,
   getMyEventById,
   listMyEvents,
@@ -15,6 +16,7 @@ const router = Router();
 
 router.use(requireAuth);
 
+router.get("/check-slug", checkEventSlug);
 router.get("/", listMyEvents);
 router.post("/", uploadEventMedia, createEvent);
 router.get("/:id", requireEventOwner, getMyEventById);
