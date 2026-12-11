@@ -30,6 +30,7 @@ export default function DashboardLayout({ children }) {
 
   const navLinks = [
     { to: "/dashboard", label: "Overview", icon: LayoutDashboard },
+    { to: "/events", label: "My Events", icon: CalendarDays },
     { to: "/events/new", label: "Create Event", icon: CalendarPlus },
   ];
 

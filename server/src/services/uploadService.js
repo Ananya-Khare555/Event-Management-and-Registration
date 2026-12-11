@@ -64,6 +64,27 @@ export function uploadSingleImage(fieldName) {
   };
 }
 
+export function uploadEventMedia(req, res, next) {
+  const handler = upload.fields([
+    { name: "banner", maxCount: 1 },
+    { name: "logo", maxCount: 1 },
+  ]);
+
+  handler(req, res, (err) => {
+    if (!err) return next();
+
+    if (err instanceof multer.MulterError && err.code === "LIMIT_FILE_SIZE") {
+      return res
+        .status(400)
+        .json({ message: "Each image must be 5 MB or smaller" });
+    }
+
+    return res
+      .status(err.statusCode || 400)
+      .json({ message: err.message || "Invalid media upload" });
+  });
+}
+
 function getExtensionFromMime(mimetype) {
   const map = {
     "image/jpeg": ".jpg",

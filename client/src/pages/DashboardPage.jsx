@@ -51,7 +51,10 @@ function EventRowCard({ event }) {
   const bannerSrc = resolveMediaUrl(event.bannerUrl);
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-200 transition">
+    <Link
+      to={`/events/${event.id}`}
+      className="flex flex-col sm:flex-row sm:items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 hover:border-indigo-300 hover:shadow-sm transition"
+    >
       {bannerSrc ? (
         <img
           src={bannerSrc}
@@ -111,7 +114,7 @@ function EventRowCard({ event }) {
           /{event.slug}
         </span>
       </div>
-    </div>
+    </Link>
   );
 }
 

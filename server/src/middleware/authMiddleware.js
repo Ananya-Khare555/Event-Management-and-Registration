@@ -26,7 +26,13 @@ export async function requireAuth(req, res, next) {
       return res.status(401).json({ message: "Authentication required" });
     }
 
-    const decoded = verifyAuthToken(token);
+    let decoded;
+    try {
+      decoded = verifyAuthToken(token);
+    } catch {
+      return res.status(401).json({ message: "Session expired or invalid" });
+    }
+
     if (!decoded?.organizationId) {
       return res.status(401).json({ message: "Invalid authentication token" });
     }
@@ -49,7 +55,7 @@ export async function requireAuth(req, res, next) {
     req.organization = organization;
     next();
   } catch (error) {
-    return res.status(401).json({ message: "Session expired or invalid" });
+    next(error);
   }
 }
 
