@@ -4,6 +4,7 @@ import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import { env } from "./config/env.js";
+import authRoutes from "./routes/authRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -31,6 +32,8 @@ export function createApp() {
       timestamp: new Date().toISOString(),
     });
   });
+
+  app.use("/api/auth", authRoutes);
 
   app.use((_req, res) => {
     res.status(404).json({ message: "Route not found" });
