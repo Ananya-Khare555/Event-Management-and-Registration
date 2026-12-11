@@ -8,6 +8,7 @@ import DashboardPage from "./pages/DashboardPage";
 import EventsListPage from "./pages/EventsListPage";
 import CreateEventPage from "./pages/CreateEventPage";
 import EventWorkspacePage from "./pages/EventWorkspacePage";
+import LandingPageBuilderPage from "./pages/LandingPageBuilderPage";
 
 export default function App() {
   return (
@@ -60,6 +61,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <EventWorkspacePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/events/:id/builder"
+            element={
+              <ProtectedRoute>
+                <LandingPageBuilderPage />
               </ProtectedRoute>
             }
           />

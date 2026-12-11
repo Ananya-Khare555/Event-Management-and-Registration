@@ -3,11 +3,14 @@ import { Link, useParams } from "react-router-dom";
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowUpRight,
   Calendar,
   CalendarDays,
+  Check,
   CheckCircle2,
   ClipboardList,
   Clock,
+  Copy,
   Edit3,
   Globe,
   ImagePlus,
@@ -45,6 +48,7 @@ export default function EventWorkspacePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
+  const [copiedSlug, setCopiedSlug] = useState(false);
 
   const [form, setForm] = useState(null);
   const [bannerFile, setBannerFile] = useState(null);
@@ -122,6 +126,14 @@ export default function EventWorkspacePage() {
     }
   }
 
+  async function handleCopySlug() {
+    if (!event?.slug) return;
+    const url = `${window.location.origin}/event/${event.slug}`;
+    await navigator.clipboard.writeText(url);
+    setCopiedSlug(true);
+    setTimeout(() => setCopiedSlug(false), 2000);
+  }
+
   async function handleSave(e) {
     e.preventDefault();
     setSaving(true);
@@ -154,35 +166,37 @@ export default function EventWorkspacePage() {
       title: "1. Event Details & Media",
       description: "Basic info, date, venue/mode, banner and logo.",
       icon: CalendarDays,
-      status: "Ready",
+      status: "Completed",
       active: true,
+      onClick: () => setEditing(true),
     },
     {
       title: "2. Landing Page Builder",
       description: "Customize sections, colors, fonts, and preview.",
       icon: LayoutTemplate,
-      status: "Phase 4",
-      active: false,
+      status: "Open Builder",
+      active: true,
+      to: `/events/${id}/builder`,
     },
     {
       title: "3. Dynamic Registration Form",
       description: "Choose participant fields & validation rules.",
       icon: ClipboardList,
-      status: "Phase 5",
+      status: "Pending setup",
       active: false,
     },
     {
       title: "4. Ticket Categories & Limits",
       description: "Configure free ticket passes & seat capacity.",
       icon: Ticket,
-      status: "Phase 6",
+      status: "Pending setup",
       active: false,
     },
     {
       title: "5. Publish & Participants",
       description: "Go live, view attendees, and export CSV.",
       icon: Users,
-      status: "Phases 7–9",
+      status: "Pending setup",
       active: false,
     },
   ];
@@ -190,7 +204,17 @@ export default function EventWorkspacePage() {
   if (loading) {
     return (
       <DashboardLayout>
-        <div className="h-64 rounded-2xl border border-slate-200 bg-white animate-pulse" />
+        <div className="space-y-4 animate-pulse">
+          <div className="h-64 rounded-2xl border border-slate-200 bg-white" />
+          <div className="grid gap-4 sm:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="h-32 rounded-2xl border border-slate-200 bg-white"
+              />
+            ))}
+          </div>
+        </div>
       </DashboardLayout>
     );
   }
@@ -233,39 +257,65 @@ export default function EventWorkspacePage() {
               All Events
             </Link>
             <div className="mt-1.5 flex flex-wrap items-center gap-2.5">
-              <h1 className="text-2xl font-bold text-slate-900">
+              <h1 className="text-2xl font-extrabold text-slate-900">
                 {event.title}
               </h1>
               <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-medium ring-1 ring-inset ${statusStyle.classes}`}
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1 ring-inset ${statusStyle.classes}`}
               >
                 {statusStyle.label}
               </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              Public link (after publish):{" "}
-              <code className="rounded bg-slate-100 px-1.5 py-0.5 text-slate-700">
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span>Public URL:</span>
+              <code className="rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700 border border-slate-200">
                 /event/{event.slug}
               </code>
-            </p>
+              <button
+                type="button"
+                onClick={handleCopySlug}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold text-indigo-600 hover:bg-indigo-50 transition"
+              >
+                {copiedSlug ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600" />
+                    <span className="text-emerald-600">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    <span>Copy Link</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              setEditing((prev) => !prev);
-              setSaveError("");
-              setSaveSuccess("");
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50 transition shrink-0"
-          >
-            <Edit3 className="h-4 w-4" />
-            {editing ? "Cancel Editing" : "Edit Details & Media"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              to={`/events/${id}/builder`}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
+            >
+              <LayoutTemplate className="h-4 w-4" />
+              Landing Page Builder
+            </Link>
+            <button
+              type="button"
+              onClick={() => {
+                setEditing((prev) => !prev);
+                setSaveError("");
+                setSaveSuccess("");
+              }}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-soft hover:bg-slate-50 transition"
+            >
+              <Edit3 className="h-4 w-4" />
+              {editing ? "Cancel Editing" : "Edit Details & Media"}
+            </button>
+          </div>
         </div>
 
         {saveSuccess && (
-          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+          <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
             <CheckCircle2 className="h-4 w-4 shrink-0" />
             <span>{saveSuccess}</span>
           </div>
@@ -273,50 +323,55 @@ export default function EventWorkspacePage() {
 
         {/* Event Banner & Details Summary */}
         {!editing ? (
-          <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            {currentBanner && (
-              <img
-                src={currentBanner}
-                alt={event.title}
-                className="h-48 sm:h-60 w-full object-cover border-b border-slate-200"
-              />
+          <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-soft">
+            {currentBanner ? (
+              <div className="relative h-52 sm:h-64 w-full overflow-hidden border-b border-slate-200">
+                <img
+                  src={currentBanner}
+                  alt={event.title}
+                  className="h-full w-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-900/35 via-transparent to-transparent" />
+              </div>
+            ) : (
+              <div className="h-28 w-full bg-gradient-to-r from-indigo-600 via-indigo-700 to-violet-700" />
             )}
             <div className="p-6 flex flex-col sm:flex-row gap-5 items-start">
               {currentLogo && (
                 <img
                   src={currentLogo}
                   alt="Event logo"
-                  className="h-16 w-16 rounded-xl object-cover border border-slate-200 shrink-0"
+                  className="-mt-12 relative z-10 h-20 w-20 rounded-2xl object-cover border-4 border-white bg-white shadow-md shrink-0"
                 />
               )}
               <div className="flex-1 space-y-3">
-                <div className="flex flex-wrap gap-2 text-xs font-medium text-indigo-700">
-                  <span className="rounded-full bg-indigo-50 px-2.5 py-0.5">
+                <div className="flex flex-wrap gap-2 text-xs font-semibold text-indigo-700">
+                  <span className="rounded-full bg-indigo-50 px-3 py-0.5 ring-1 ring-inset ring-indigo-100">
                     {event.category}
                   </span>
                 </div>
                 <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
                   {event.description}
                 </p>
-                <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3 text-xs text-slate-600">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Calendar className="h-4 w-4 text-slate-400" />
+                <div className="grid gap-3 pt-2 sm:grid-cols-2 lg:grid-cols-3 text-xs font-medium text-slate-600">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/70">
+                    <Calendar className="h-4 w-4 text-indigo-600" />
                     {formatEventDate(event.date)}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-slate-400" />
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/70">
+                    <Clock className="h-4 w-4 text-indigo-600" />
                     {event.startTime} - {event.endTime}
                   </span>
-                  <span className="inline-flex items-center gap-1.5">
+                  <span className="inline-flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 border border-slate-200/70 truncate">
                     {event.mode === "ONLINE" ? (
-                      <Globe className="h-4 w-4 text-slate-400" />
+                      <Globe className="h-4 w-4 text-indigo-600 shrink-0" />
                     ) : (
-                      <MapPin className="h-4 w-4 text-slate-400" />
+                      <MapPin className="h-4 w-4 text-indigo-600 shrink-0" />
                     )}
-                    {event.venueOrLocation}
+                    <span className="truncate">{event.venueOrLocation}</span>
                   </span>
                 </div>
-                <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-6 text-xs text-slate-500">
+                <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-6 text-xs text-slate-500">
                   <span>
                     <strong className="text-slate-700">Organizer:</strong>{" "}
                     {event.organizerDetails}
@@ -332,7 +387,7 @@ export default function EventWorkspacePage() {
         ) : (
           <form
             onSubmit={handleSave}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-5"
+            className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-soft space-y-5"
           >
             <h2 className="text-base font-bold text-slate-900">
               Edit Event Details &amp; Media
@@ -354,7 +409,7 @@ export default function EventWorkspacePage() {
                   name="title"
                   value={form.title}
                   onChange={handleChange}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
               <div>
@@ -365,7 +420,7 @@ export default function EventWorkspacePage() {
                   name="slug"
                   value={form.slug}
                   onChange={handleChange}
-                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+                  className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
                 />
               </div>
             </div>
@@ -572,7 +627,7 @@ export default function EventWorkspacePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white hover:opacity-95 disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 {saving ? "Saving..." : "Save Changes"}
@@ -584,42 +639,74 @@ export default function EventWorkspacePage() {
         {/* Event Setup Checklist */}
         <section className="space-y-3">
           <h2 className="text-base font-bold text-slate-900">
-            Event Setup Workflow
+            Event Setup Checklist
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {setupModules.map(({ title, description, icon: Icon, status, active }) => (
-              <div
-                key={title}
-                className={`rounded-2xl border p-5 ${
+            {setupModules.map(
+              ({ title, description, icon: Icon, status, active, to, onClick }) => {
+                const cardClass = `group rounded-2xl border p-5 text-left transition duration-200 ${
                   active
-                    ? "border-emerald-200 bg-emerald-50/40"
-                    : "border-slate-200 bg-white"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <div
-                    className={`flex h-9 w-9 items-center justify-center rounded-xl ${
-                      active
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-100 text-slate-500"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
+                    ? "border-emerald-200/90 bg-white shadow-soft hover:border-indigo-300 hover:shadow-elevated"
+                    : "border-slate-200/80 bg-white/70 opacity-85"
+                }`;
+                const inner = (
+                  <>
+                    <div className="flex items-center justify-between">
+                      <div
+                        className={`flex h-10 w-10 items-center justify-center rounded-xl ${
+                          active
+                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        <Icon className="h-5 w-5" />
+                      </div>
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          active
+                            ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200"
+                            : "bg-slate-100 text-slate-500"
+                        }`}
+                      >
+                        {status}
+                        {active && <ArrowUpRight className="h-3 w-3" />}
+                      </span>
+                    </div>
+                    <h3 className="mt-3.5 text-sm font-bold text-slate-900 group-hover:text-indigo-700 transition">
+                      {title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                      {description}
+                    </p>
+                  </>
+                );
+
+                if (to) {
+                  return (
+                    <Link key={title} to={to} className={cardClass}>
+                      {inner}
+                    </Link>
+                  );
+                }
+                if (onClick) {
+                  return (
+                    <button
+                      key={title}
+                      type="button"
+                      onClick={onClick}
+                      className={cardClass}
+                    >
+                      {inner}
+                    </button>
+                  );
+                }
+                return (
+                  <div key={title} className={cardClass}>
+                    {inner}
                   </div>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                      active
-                        ? "bg-emerald-100 text-emerald-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {status}
-                  </span>
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-slate-900">{title}</h3>
-                <p className="mt-1 text-xs text-slate-600">{description}</p>
-              </div>
-            ))}
+                );
+              }
+            )}
           </div>
         </section>
       </div>

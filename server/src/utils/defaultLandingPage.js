@@ -16,6 +16,7 @@ export function buildDefaultLandingPageData(event) {
       accentColor: "#0ea5e9",
       backgroundColor: "#f8fafc",
       fontFamily: "sans",
+      cardStyle: "shadow",
     },
     sections: [
       {
@@ -77,6 +78,7 @@ export function buildDefaultLandingPageData(event) {
             event.mode === "ONLINE"
               ? "Access link details will be shared with registered attendees."
               : "Please carry your registration confirmation ID at entry.",
+          mapLink: "",
         },
       },
       {
@@ -103,6 +105,7 @@ export function buildDefaultLandingPageData(event) {
         content: {
           organizer: event.organizerDetails,
           contact: event.contactInfo,
+          note: "",
         },
       },
     ],

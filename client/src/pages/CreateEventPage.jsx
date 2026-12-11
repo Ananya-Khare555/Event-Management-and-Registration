@@ -309,7 +309,7 @@ export default function CreateEventPage() {
         </div>
 
         {/* Stepper Header */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-3.5 shadow-soft">
           <ol className="grid grid-cols-3 gap-2">
             {STEPS.map((item) => {
               const isCompleted = step > item.id;
@@ -317,18 +317,18 @@ export default function CreateEventPage() {
               return (
                 <li
                   key={item.id}
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs sm:text-sm font-semibold ${
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold transition ${
                     isCurrent
-                      ? "bg-indigo-50 text-indigo-700"
+                      ? "bg-indigo-50 text-indigo-700 ring-1 ring-inset ring-indigo-100"
                       : isCompleted
-                      ? "text-emerald-700"
+                      ? "bg-emerald-50/70 text-emerald-700"
                       : "text-slate-400"
                   }`}
                 >
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                       isCurrent
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-indigo-600 text-white shadow-sm"
                         : isCompleted
                         ? "bg-emerald-600 text-white"
                         : "bg-slate-200 text-slate-600"
@@ -352,7 +352,7 @@ export default function CreateEventPage() {
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-6"
+          className="rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-soft space-y-6"
           noValidate
         >
           {/* Step 1: Basic Details */}
@@ -791,7 +791,7 @@ export default function CreateEventPage() {
                 key="next-step-btn"
                 type="button"
                 onClick={goNext}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition"
               >
                 Next Step
                 <ArrowRight className="h-4 w-4" />
@@ -802,7 +802,7 @@ export default function CreateEventPage() {
                 type="button"
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 transition disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm hover:opacity-95 transition disabled:opacity-60"
               >
                 {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {submitting ? "Creating event..." : "Create Event"}
